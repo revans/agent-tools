@@ -1,0 +1,403 @@
+# Resend tools (the resend CLI, built on apikit). The API key lives in the [resend]
+# table of ~/.config/agent-tools/config.toml (resend init). It must be a Full access
+# key: a Sending access key can only send mail. resend_read runs any read-only
+# endpoint by name. Deleting a domain or a key is not offered here; use the CLI with
+# --max-safety destructive. A new API key's token is always written to a file
+# (--save) and never returned, so it does not land in a transcript.
+
+[[tool]]
+name = "resend_domains"
+description = "List the Resend sending domains: name, id, status (not_started, pending, verified, failed, ...), region and capabilities."
+bin = "resend"
+args = ["domains"]
+safety = "read"
+  [[tool.param]]
+  name = "status"
+  type = "string"
+  flag = "--status"
+  enum = ["verified", "pending", "not_started", "partially_verified", "partially_failed", "failed"]
+  description = "Only domains in this status. verified means set up and ready to send."
+  [[tool.param]]
+  name = "account"
+  type = "string"
+  flag = "--account"
+  description = "Account name from the resend config. Optional when there is one account or a default."
+
+[[tool]]
+name = "resend_domain_records"
+description = "The DNS records a Resend domain needs (DKIM, SPF, MX, tracking) with each record's status. Names are relative to the domain (resend._domainkey, send). Publish them at the DNS host, then call resend_domain_verify."
+bin = "resend"
+args = ["domain", "records"]
+safety = "read"
+  [[tool.param]]
+  name = "domain"
+  type = "string"
+  positional = true
+  required = true
+  example = "example.com"
+  description = "The domain name, or its id. A name Resend does not have is refused."
+  [[tool.param]]
+  name = "account"
+  type = "string"
+  flag = "--account"
+  description = "Account name from the resend config. Optional when there is one account or a default."
+
+[[tool]]
+name = "resend_keys_list"
+description = "List the Resend API keys: id, name, created and last used. Never shows a token."
+bin = "resend"
+args = ["keys", "list"]
+safety = "read"
+  [[tool.param]]
+  name = "account"
+  type = "string"
+  flag = "--account"
+  description = "Account name from the resend config. Optional when there is one account or a default."
+
+[[tool]]
+name = "resend_check"
+description = "Check that the configured Resend key works and has Full access (it lists one domain)."
+bin = "resend"
+args = ["check"]
+safety = "read"
+  [[tool.param]]
+  name = "account"
+  type = "string"
+  flag = "--account"
+  description = "Account name from the resend config. Optional when there is one account or a default."
+
+[[tool]]
+name = "resend_read"
+description = "Call any read-only Resend API endpoint by name and return its JSON. Use resend_endpoints first to see the names and parameters. This reaches domain_get and any the owner has added."
+bin = "resend"
+args = ["call", "--max-safety=read"]
+safety = "read"
+timeout = "90s"
+  [[tool.param]]
+  name = "endpoint"
+  type = "string"
+  positional = true
+  required = true
+  example = "domain_get"
+  description = "Endpoint name, e.g. domain_get."
+  [[tool.param]]
+  name = "params"
+  type = "map"
+  flag = "--param"
+  description = "The endpoint's parameters as an object of strings, e.g. {\"domain_id\": \"d91cd9bd-1176-453e-8fc1-35364d380206\"}."
+  [[tool.param]]
+  name = "account"
+  type = "string"
+  flag = "--account"
+  description = "Account name from the resend config. Optional when there is one account or a default."
+
+[[tool]]
+name = "resend_endpoints"
+description = "List the Resend API endpoints available to resend_read, or describe one in detail (parameters, types, which are required)."
+bin = "resend"
+args = ["endpoints"]
+safety = "read"
+  [[tool.param]]
+  name = "endpoint"
+  type = "string"
+  positional = true
+  example = "domain_get"
+  description = "Describe this one endpoint. Omit to list all."
+
+[[tool]]
+name = "resend_domain_add"
+description = "Add a sending domain to Resend and return the DNS records to publish. Safe to repeat: a domain that already exists is reported with its records, not created again. Mail cannot be sent until the records are published and resend_domain_verify succeeds. The region cannot be changed later."
+bin = "resend"
+args = ["domain", "add"]
+safety = "write"
+  [[tool.param]]
+  name = "domain"
+  type = "string"
+  positional = true
+  required = true
+  example = "example.com"
+  description = "The domain to add, e.g. example.com or mail.example.com."
+  [[tool.param]]
+  name = "region"
+  type = "string"
+  flag = "--region"
+  enum = ["us-east-1", "eu-west-1", "sa-east-1", "ap-northeast-1"]
+  description = "Where mail is sent from. Default us-east-1. Fixed once the domain exists."
+  [[tool.param]]
+  name = "tls"
+  type = "string"
+  flag = "--tls"
+  enum = ["opportunistic", "enforced"]
+  description = "enforced drops mail to servers that cannot do TLS. Default opportunistic."
+  [[tool.param]]
+  name = "tracking_subdomain"
+  type = "string"
+  flag = "--tracking-subdomain"
+  example = "links"
+  description = "Subdomain for open and click tracking links. It adds a CNAME record to publish."
+  [[tool.param]]
+  name = "account"
+  type = "string"
+  flag = "--account"
+  description = "Account name from the resend config. Optional when there is one account or a default."
+
+[[tool]]
+name = "resend_domain_verify"
+description = "Ask Resend to check a domain's DNS records, and with wait keep checking until it is verified or has failed. Verification is asynchronous and DNS can be slow, so a result that is not verified yet is normal: look at each record's status, fix the ones that are not verified, and call again."
+bin = "resend"
+args = ["domain", "verify"]
+safety = "write"
+timeout = "11m"
+  [[tool.param]]
+  name = "domain"
+  type = "string"
+  positional = true
+  required = true
+  example = "example.com"
+  description = "The domain name, or its id."
+  [[tool.param]]
+  name = "wait"
+  type = "string"
+  flag = "--wait"
+  example = "5m"
+  description = "Keep checking for up to this long, e.g. 5m (at most 10m here). Omit to check once."
+  [[tool.param]]
+  name = "account"
+  type = "string"
+  flag = "--account"
+  description = "Account name from the resend config. Optional when there is one account or a default."
+
+[[tool]]
+name = "resend_domain_update"
+description = "Change a domain's TLS mode or tracking settings. Only the fields you give change. A tracking subdomain, once set, can be changed but never removed."
+bin = "resend"
+args = ["domain", "update"]
+safety = "write"
+  [[tool.param]]
+  name = "domain"
+  type = "string"
+  positional = true
+  required = true
+  example = "example.com"
+  description = "The domain name, or its id."
+  [[tool.param]]
+  name = "tls"
+  type = "string"
+  flag = "--tls"
+  enum = ["opportunistic", "enforced"]
+  description = "TLS mode."
+  [[tool.param]]
+  name = "tracking_subdomain"
+  type = "string"
+  flag = "--tracking-subdomain"
+  description = "Subdomain for tracking links."
+  [[tool.param]]
+  name = "account"
+  type = "string"
+  flag = "--account"
+  description = "Account name from the resend config. Optional when there is one account or a default."
+
+[[tool]]
+name = "resend_keys_create"
+description = "Create a Resend API key and write its token to a file (mode 600); the token is never returned in the output. By default the key can only send mail (sending_access); with domain it can only send from that domain. Refuses to overwrite an existing file."
+bin = "resend"
+args = ["keys", "create"]
+safety = "write"
+  [[tool.param]]
+  name = "name"
+  type = "string"
+  flag = "--name"
+  required = true
+  example = "example.com"
+  description = "A name for the key, up to 50 characters."
+  [[tool.param]]
+  name = "save"
+  type = "string"
+  flag = "--save"
+  required = true
+  example = "/home/me/.config/myapp/resend-token"
+  description = "Where to write the token. The directory must exist and the file must not."
+  [[tool.param]]
+  name = "permission"
+  type = "string"
+  flag = "--permission"
+  enum = ["sending_access", "full_access"]
+  description = "sending_access (default) can only send mail; full_access can do everything. Prefer sending_access."
+  [[tool.param]]
+  name = "domain"
+  type = "string"
+  flag = "--domain"
+  example = "example.com"
+  description = "Only allow sending from this domain (name or id). sending_access keys only."
+  [[tool.param]]
+  name = "account"
+  type = "string"
+  flag = "--account"
+  description = "Account name from the resend config. Optional when there is one account or a default."
+
+[[tool]]
+name = "resend_send"
+description = "Send ONE email through Resend, to prove a new domain works or for a real message. It publishes a message to real recipients that is out of your hands once sent and cannot be undone, so use it only when the user asked for a send, and use their own address for a test. The from address must be on a verified domain (resend_domains). Give text, html or both. Returns the email id; check it with resend_email_get."
+bin = "resend"
+args = ["send", "--max-safety=destructive"]
+safety = "destructive"
+timeout = "60s"
+  [[tool.param]]
+  name = "from"
+  type = "string"
+  flag = "--from"
+  required = true
+  example = "Test <test@example.com>"
+  description = "Sender: you@example.com or \"Name <you@example.com>\", on a verified domain."
+  [[tool.param]]
+  name = "to"
+  type = "string"
+  flag = "--to"
+  required = true
+  example = "me@example.com"
+  description = "Recipients, comma-separated (at most 50)."
+  [[tool.param]]
+  name = "subject"
+  type = "string"
+  flag = "--subject"
+  required = true
+  description = "Subject line."
+  [[tool.param]]
+  name = "text"
+  type = "string"
+  flag = "--text"
+  description = "Plain-text body."
+  [[tool.param]]
+  name = "html"
+  type = "string"
+  flag = "--html"
+  description = "HTML body."
+  [[tool.param]]
+  name = "cc"
+  type = "string"
+  flag = "--cc"
+  example = "cc@example.com"
+  description = "Cc recipients, comma-separated."
+  [[tool.param]]
+  name = "bcc"
+  type = "string"
+  flag = "--bcc"
+  example = "bcc@example.com"
+  description = "Bcc recipients, comma-separated."
+  [[tool.param]]
+  name = "reply_to"
+  type = "string"
+  flag = "--reply-to"
+  example = "reply@example.com"
+  description = "Reply-to addresses, comma-separated."
+  [[tool.param]]
+  name = "idempotency_key"
+  type = "string"
+  flag = "--idempotency-key"
+  description = "Up to 256 characters; the same key never sends twice."
+  [[tool.param]]
+  name = "account"
+  type = "string"
+  flag = "--account"
+  description = "Account name from the resend config. Optional when there is one account or a default."
+
+[[tool]]
+name = "resend_email_get"
+description = "Read a sent email's status: last_event says queued, sent, delivered, bounced, complained and so on. Use the id resend_send returned."
+bin = "resend"
+args = ["email", "get"]
+safety = "read"
+  [[tool.param]]
+  name = "email_id"
+  type = "string"
+  positional = true
+  required = true
+  example = "49a3999c-0ce1-4ea6-ab68-afcd6dc8bf21"
+  description = "Email id (a UUID)."
+  [[tool.param]]
+  name = "account"
+  type = "string"
+  flag = "--account"
+  description = "Account name from the resend config. Optional when there is one account or a default."
+
+[[tool]]
+name = "resend_webhooks_list"
+description = "List the Resend webhooks: id, URL, events and status."
+bin = "resend"
+args = ["webhooks", "list"]
+safety = "read"
+  [[tool.param]]
+  name = "account"
+  type = "string"
+  flag = "--account"
+  description = "Account name from the resend config. Optional when there is one account or a default."
+
+[[tool]]
+name = "resend_webhook_create"
+description = "Create a Resend webhook for a URL and event types. The signing secret is written to a file (mode 600) and never returned in the output. Refuses to overwrite an existing file."
+bin = "resend"
+args = ["webhooks", "create"]
+safety = "write"
+  [[tool.param]]
+  name = "url"
+  type = "string"
+  flag = "--url"
+  required = true
+  example = "https://example.com/webhooks/resend"
+  description = "The URL that receives events."
+  [[tool.param]]
+  name = "events"
+  type = "string"
+  flag = "--events"
+  required = true
+  example = "email.delivered,email.bounced"
+  description = "Event types, comma-separated, e.g. email.delivered,email.bounced,email.complained."
+  [[tool.param]]
+  name = "save"
+  type = "string"
+  flag = "--save"
+  required = true
+  example = "/home/me/.config/myapp/resend-webhook-secret"
+  description = "Where to write the signing secret. The directory must exist and the file must not."
+  [[tool.param]]
+  name = "account"
+  type = "string"
+  flag = "--account"
+  description = "Account name from the resend config. Optional when there is one account or a default."
+
+[[tool]]
+name = "resend_webhook_update"
+description = "Change a webhook's URL, event list or status (enabled or disabled). Only the fields you give change; events replaces the whole list."
+bin = "resend"
+args = ["webhooks", "update"]
+safety = "write"
+  [[tool.param]]
+  name = "webhook_id"
+  type = "string"
+  positional = true
+  required = true
+  example = "479e3145-dd38-476b-932c-529ceb705947"
+  description = "Webhook id (a UUID); resend_webhooks_list shows them."
+  [[tool.param]]
+  name = "url"
+  type = "string"
+  flag = "--url"
+  example = "https://example.com/webhooks/resend"
+  description = "The URL that receives events."
+  [[tool.param]]
+  name = "events"
+  type = "string"
+  flag = "--events"
+  example = "email.delivered,email.bounced"
+  description = "Event types, comma-separated."
+  [[tool.param]]
+  name = "status"
+  type = "string"
+  flag = "--status"
+  enum = ["enabled", "disabled"]
+  description = "enabled or disabled."
+  [[tool.param]]
+  name = "account"
+  type = "string"
+  flag = "--account"
+  description = "Account name from the resend config. Optional when there is one account or a default."

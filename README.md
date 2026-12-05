@@ -24,6 +24,8 @@ Claude Code skill that teaches an agent to drive it.
   Pages, on `apikit`, so any other endpoint is a few lines of TOML. Deleting a record
   needs an explicit `--max-safety destructive`. See
   [tools/cloudflare](tools/cloudflare/README.md).
+- **`resend`**: set up a Resend email domain: add it, read the DNS records it needs,
+  verify it and create a key scoped to it. See [tools/resend](tools/resend/README.md).
 - **`posts`** and **`media`**: the two that tie the publishing tools together.
   `posts` is the ledger of what `x`, `linkedin` and `instagram` have published (they
   record every post, and refuse to publish the same text twice); `media` fits an
@@ -53,6 +55,7 @@ notif-tg     post --account gierd --chat releases --template deploy \
 | [`reddit`](tools/reddit) | Reddit | search, fetch a post with comments, any endpoint |
 | [`facebook`](tools/facebook) | Facebook Pages | post, photo, comment, list posts, metrics |
 | [`cloudflare`](tools/cloudflare) | Cloudflare | zones, DNS records, cache purge, tunnels, Pages |
+| [`resend`](tools/resend) | Resend | domains, DNS records, verify, API keys |
 | [`posts`](tools/posts) | the post log | list, find, report, store and refresh metrics |
 | [`media`](tools/media) | images | check and fit an image to Instagram, X or LinkedIn |
 | [`x`](tools/x) | X | search, timelines, threads, profile and engagement metrics, post, reply |

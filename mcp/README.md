@@ -103,6 +103,7 @@ in with `notif-slack migrate` and `notif-tg migrate`.
 | `instagram_*` | `instagram init`, then paste a long-lived token (about 60 days; no login flow yet); check with `instagram check` | [instagram/README.md](../tools/instagram/README.md) |
 | `facebook_*` | `facebook init`, then add a Page access token and `page_id` (Pages only; see its README); check with `facebook check` | [facebook/README.md](../tools/facebook/README.md) |
 | `cloudflare_*` | `cloudflare init`, then add a scoped API token (and `account_id` for tunnels and Pages); check with `cloudflare check` | [cloudflare/README.md](../tools/cloudflare/README.md) |
+| `resend_*` | `resend init`, then point it at a Full access API key (`api_key_command = "cat ~/.config/resend/token"`); check with `resend check` | [resend/README.md](../tools/resend/README.md) |
 | `docli_*` | `DIGITALOCEAN_TOKEN`, or a token in `~/.config/docli/token` (mode 0600) | [docli/README.md](../tools/docli/README.md) |
 
 Two of those are per project: **wharf** reads `.wharf` and **docli plan** reads
@@ -241,6 +242,10 @@ and a post.
 | | `cloudflare_read`, `cloudflare_endpoints` | read | Call any read-only Cloudflare endpoint by name; list endpoints |
 | | `cloudflare_dns_add`, `cloudflare_dns_update`, `cloudflare_purge` | write | Create or change a DNS record; purge the cache. They change a live site |
 | | `cloudflare_dns_delete` | **destructive** | Remove a public DNS record. Cannot be undone, and can take a site offline |
+| Resend | `resend_domains`, `resend_domain_records`, `resend_keys_list`, `resend_webhooks_list`, `resend_email_get`, `resend_check` | read | Sending domains, the DNS records a domain needs and their status, API key names (never tokens), and the key's validity |
+| | `resend_read`, `resend_endpoints` | read | Call any read-only Resend endpoint by name; list endpoints |
+| | `resend_domain_add`, `resend_domain_verify`, `resend_domain_update`, `resend_keys_create`, `resend_webhook_create`, `resend_webhook_update` | write | Add a domain, check its DNS, change its settings, create a key or webhook (the token or signing secret goes to a file, not the output). Deleting a domain, key or webhook is CLI-only |
+| | `resend_send` | **destructive** | Send one email to real recipients. Cannot be recalled |
 | docli | `docli_token_check`, `docli_sizes`, `docli_regions`, `docli_images` | read | Account and catalog |
 | | `docli_droplet_list`, `docli_droplet_get`, `docli_vpc_list`, `docli_firewall_list`, `docli_ssh_key_list`, `docli_db_list`, `docli_domain_list`, `docli_dns_list` | read | Inventory |
 | | `docli_plan` | read | What `apply` would change and cost. Exit code 2 ("there are changes") is a normal result |
@@ -435,7 +440,7 @@ Decisions you should know about:
 | `no config file found (looked at ./agent-tools.toml, ~/.config/agent-tools/config.toml, ...)` | Run `notif-slack init` (or the tool's own `init`) and add a token. See [credentials](#set-up-the-tools-credentials). |
 | A token works in your shell but not through the assistant | The assistant filtered the environment. Put the credential in the CLI's config file, or pass it with `--env`. |
 | `docli_plan` reports a result with "exit code 2" | Not an error: it means the plan has changes. |
-| `x_post`, `linkedin_post`, an `instagram_*` or `facebook_*` publishing tool or `cloudflare_dns_delete` is missing | They are destructive and off by default. Re-register with `make mcp-register MCP_ALLOW=destructive`, or add `-allow destructive` to the server's command. |
+| `x_post`, `linkedin_post`, an `instagram_*` or `facebook_*` publishing tool, `resend_send` or `cloudflare_dns_delete` is missing | They are destructive and off by default. Re-register with `make mcp-register MCP_ALLOW=destructive`, or add `-allow destructive` to the server's command. |
 | A tool you added does not appear | `agent-tools-mcp -list`. Check its `safety` is at or below `-allow`, then restart the assistant (tool lists are read at start). |
 | `grok`: "Not signed in" | `grok login` (or `--device-code`). |
 | Codex shows the call as "(failed)" | The CLI returned an error. The text of the error is in the result; it is not a connection fault. |

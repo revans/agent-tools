@@ -1,0 +1,321 @@
+# Resend API endpoints (https://resend.com/docs/api-reference). Base URL api.resend.com.
+# Auth is an API key sent as `Authorization: Bearer re_...`, never in the URL.
+# Paths, parameters and bodies follow Resend's published OpenAPI file
+# (github.com/resend/resend-openapi). Add your own in
+# ~/.config/agent-tools/resend/endpoints.d/*.toml and run them with `resend call NAME`.
+# Rate limit: 10 requests per second per team; the client retries a 429.
+
+[[endpoint]]
+name = "domains_list"
+description = "List the team's domains: id, name, status, region, capabilities. Without limit, all are returned."
+method = "GET"
+path = "/domains"
+safety = "read"
+select = "data"
+  [[endpoint.param]]
+  name = "limit"
+  type = "integer"
+  description = "How many to return (1 to 100). Leave out for all."
+
+[[endpoint]]
+name = "domain_get"
+description = "One domain by id, with the DNS records it needs and each record's status."
+method = "GET"
+path = "/domains/{domain_id}"
+safety = "read"
+  [[endpoint.param]]
+  name = "domain_id"
+  in = "path"
+  required = true
+  description = "Domain id (a UUID). `resend domains` lists them."
+
+[[endpoint]]
+name = "domain_create"
+description = "Add a domain to Resend (POST). Nothing is sent until its DNS records are published and verified."
+method = "POST"
+path = "/domains"
+safety = "write"
+  [[endpoint.param]]
+  name = "name"
+  in = "body"
+  required = true
+  description = "The domain, e.g. example.com or mail.example.com."
+  [[endpoint.param]]
+  name = "region"
+  in = "body"
+  enum = ["us-east-1", "eu-west-1", "sa-east-1", "ap-northeast-1"]
+  description = "Where mail is sent from. Resend's default is us-east-1; it cannot be changed later."
+  [[endpoint.param]]
+  name = "custom_return_path"
+  in = "body"
+  description = "Subdomain for the Return-Path address. Resend's default is send."
+  [[endpoint.param]]
+  name = "open_tracking"
+  type = "boolean"
+  in = "body"
+  description = "Track opens."
+  [[endpoint.param]]
+  name = "click_tracking"
+  type = "boolean"
+  in = "body"
+  description = "Track clicks."
+  [[endpoint.param]]
+  name = "tls"
+  in = "body"
+  enum = ["opportunistic", "enforced"]
+  description = "TLS mode. enforced drops mail to servers that cannot do TLS."
+  [[endpoint.param]]
+  name = "tracking_subdomain"
+  in = "body"
+  description = "Subdomain for tracking links, e.g. links."
+
+[[endpoint]]
+name = "domain_verify"
+description = "Start verification of a domain's DNS records (POST). It is asynchronous: read the domain again for the result."
+method = "POST"
+path = "/domains/{domain_id}/verify"
+safety = "write"
+  [[endpoint.param]]
+  name = "domain_id"
+  in = "path"
+  required = true
+  description = "Domain id (a UUID)."
+
+[[endpoint]]
+name = "domain_update"
+description = "Change a domain's tracking and TLS settings (PATCH: only the fields you give change)."
+method = "PATCH"
+path = "/domains/{domain_id}"
+safety = "write"
+  [[endpoint.param]]
+  name = "domain_id"
+  in = "path"
+  required = true
+  description = "Domain id (a UUID)."
+  [[endpoint.param]]
+  name = "open_tracking"
+  type = "boolean"
+  in = "body"
+  description = "Track opens."
+  [[endpoint.param]]
+  name = "click_tracking"
+  type = "boolean"
+  in = "body"
+  description = "Track clicks."
+  [[endpoint.param]]
+  name = "tls"
+  in = "body"
+  enum = ["opportunistic", "enforced"]
+  description = "TLS mode."
+  [[endpoint.param]]
+  name = "tracking_subdomain"
+  in = "body"
+  description = "Subdomain for tracking links. Once set it can be changed but never removed."
+
+[[endpoint]]
+name = "domain_delete"
+description = "Remove a domain from Resend. Mail from it stops being accepted, and tracking links on it break."
+method = "DELETE"
+path = "/domains/{domain_id}"
+safety = "destructive"
+  [[endpoint.param]]
+  name = "domain_id"
+  in = "path"
+  required = true
+  description = "Domain id (a UUID)."
+
+[[endpoint]]
+name = "api_keys_list"
+description = "List API keys: id, name, created_at, last_used_at. The tokens themselves are never shown again."
+method = "GET"
+path = "/api-keys"
+safety = "read"
+select = "data"
+
+[[endpoint]]
+name = "api_key_create"
+description = "Create an API key (POST). The token is returned once, at creation, and never again."
+method = "POST"
+path = "/api-keys"
+safety = "write"
+  [[endpoint.param]]
+  name = "name"
+  in = "body"
+  required = true
+  description = "A name for the key (up to 50 characters)."
+  [[endpoint.param]]
+  name = "permission"
+  in = "body"
+  enum = ["full_access", "sending_access"]
+  description = "sending_access can only send mail; full_access can do everything."
+  [[endpoint.param]]
+  name = "domain_id"
+  in = "body"
+  description = "With sending_access, only allow sending from this domain (a UUID)."
+
+[[endpoint]]
+name = "api_key_delete"
+description = "Delete an API key. Anything using it stops working at once."
+method = "DELETE"
+path = "/api-keys/{api_key_id}"
+safety = "destructive"
+  [[endpoint.param]]
+  name = "api_key_id"
+  in = "path"
+  required = true
+  description = "API key id (a UUID)."
+
+[[endpoint]]
+name = "email_send"
+description = "Send one email (POST /emails). It goes to real recipients and cannot be recalled."
+method = "POST"
+path = "/emails"
+safety = "destructive"
+  [[endpoint.param]]
+  name = "from"
+  in = "body"
+  required = true
+  description = "Sender, on a verified domain: you@example.com or \"Name <you@example.com>\"."
+  [[endpoint.param]]
+  name = "to"
+  type = "list"
+  in = "body"
+  required = true
+  description = "Recipients, comma-separated (at most 50)."
+  [[endpoint.param]]
+  name = "subject"
+  in = "body"
+  required = true
+  description = "Subject line."
+  [[endpoint.param]]
+  name = "text"
+  in = "body"
+  description = "Plain-text body."
+  [[endpoint.param]]
+  name = "html"
+  in = "body"
+  description = "HTML body."
+  [[endpoint.param]]
+  name = "cc"
+  type = "list"
+  in = "body"
+  description = "Cc recipients, comma-separated."
+  [[endpoint.param]]
+  name = "bcc"
+  type = "list"
+  in = "body"
+  description = "Bcc recipients, comma-separated."
+  [[endpoint.param]]
+  name = "reply_to"
+  type = "list"
+  in = "body"
+  description = "Reply-to addresses, comma-separated."
+  [[endpoint.param]]
+  name = "idempotency_key"
+  in = "header"
+  wire = "Idempotency-Key"
+  description = "Up to 256 characters. Resend sends the email once however many times this exact request is repeated."
+
+[[endpoint]]
+name = "email_get"
+description = "One sent email: from, to, subject, created_at and last_event (queued, sent, delivered, bounced, ...)."
+method = "GET"
+path = "/emails/{email_id}"
+safety = "read"
+  [[endpoint.param]]
+  name = "email_id"
+  in = "path"
+  required = true
+  description = "Email id (a UUID), as returned by send."
+
+[[endpoint]]
+name = "webhooks_list"
+description = "List webhooks: id, endpoint, events, status."
+method = "GET"
+path = "/webhooks"
+safety = "read"
+select = "data"
+  [[endpoint.param]]
+  name = "limit"
+  type = "integer"
+  description = "How many to return."
+
+[[endpoint]]
+name = "webhook_get"
+description = "One webhook by id."
+method = "GET"
+path = "/webhooks/{webhook_id}"
+safety = "read"
+  [[endpoint.param]]
+  name = "webhook_id"
+  in = "path"
+  required = true
+  description = "Webhook id (a UUID). `resend webhooks list` shows them."
+
+[[endpoint]]
+name = "webhook_create"
+description = "Create a webhook (POST). The signing secret is returned once, at creation."
+method = "POST"
+path = "/webhooks"
+safety = "write"
+  [[endpoint.param]]
+  name = "endpoint"
+  in = "body"
+  required = true
+  description = "The URL that receives events, e.g. https://example.com/webhooks/resend."
+  [[endpoint.param]]
+  name = "events"
+  type = "list"
+  in = "body"
+  required = true
+  description = "Event types, comma-separated, e.g. email.delivered,email.bounced,email.complained."
+
+[[endpoint]]
+name = "webhook_update"
+description = "Change a webhook's URL, events or status (PATCH: only the fields you give change)."
+method = "PATCH"
+path = "/webhooks/{webhook_id}"
+safety = "write"
+  [[endpoint.param]]
+  name = "webhook_id"
+  in = "path"
+  required = true
+  description = "Webhook id (a UUID)."
+  [[endpoint.param]]
+  name = "endpoint"
+  in = "body"
+  description = "The URL that receives events."
+  [[endpoint.param]]
+  name = "events"
+  type = "list"
+  in = "body"
+  description = "Event types, comma-separated. Replaces the list."
+  [[endpoint.param]]
+  name = "status"
+  in = "body"
+  enum = ["enabled", "disabled"]
+  description = "enabled or disabled."
+
+[[endpoint]]
+name = "webhook_delete"
+description = "Delete a webhook. Events stop being delivered to it."
+method = "DELETE"
+path = "/webhooks/{webhook_id}"
+safety = "destructive"
+  [[endpoint.param]]
+  name = "webhook_id"
+  in = "path"
+  required = true
+  description = "Webhook id (a UUID)."
+
+[[endpoint]]
+name = "webhook_rotate_secret"
+description = "Make a new signing secret for a webhook (POST). The old one keeps working for 24 hours."
+method = "POST"
+path = "/webhooks/{webhook_id}/signing-secret/rotate"
+safety = "write"
+  [[endpoint.param]]
+  name = "webhook_id"
+  in = "path"
+  required = true
+  description = "Webhook id (a UUID)."
