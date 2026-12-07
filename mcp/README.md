@@ -104,6 +104,7 @@ in with `notif-slack migrate` and `notif-tg migrate`.
 | `facebook_*` | `facebook init`, then add a Page access token and `page_id` (Pages only; see its README); check with `facebook check` | [facebook/README.md](../tools/facebook/README.md) |
 | `cloudflare_*` | `cloudflare init`, then add a scoped API token (and `account_id` for tunnels and Pages); check with `cloudflare check` | [cloudflare/README.md](../tools/cloudflare/README.md) |
 | `resend_*` | `resend init`, then point it at a Full access API key (`api_key_command = "cat ~/.config/resend/token"`); check with `resend check` | [resend/README.md](../tools/resend/README.md) |
+| `s3pull_*` | `s3pull init`, then set `GIERD_AWS_ACCESS_KEY_ID`, `GIERD_AWS_SECRET_ACCESS_KEY` and `GIERD_AWS_REGION` in the server's environment (the starter `[s3pull]` account reads them; a `_command` works too) | [s3pull/README.md](../tools/s3pull/README.md) |
 | `docli_*` | `DIGITALOCEAN_TOKEN`, or a token in `~/.config/docli/token` (mode 0600) | [docli/README.md](../tools/docli/README.md) |
 
 Two of those are per project: **wharf** reads `.wharf` and **docli plan** reads
@@ -246,6 +247,8 @@ and a post.
 | | `resend_read`, `resend_endpoints` | read | Call any read-only Resend endpoint by name; list endpoints |
 | | `resend_domain_add`, `resend_domain_verify`, `resend_domain_update`, `resend_keys_create`, `resend_webhook_create`, `resend_webhook_update` | write | Add a domain, check its DNS, change its settings, create a key or webhook (the token or signing secret goes to a file, not the output). Deleting a domain, key or webhook is CLI-only |
 | | `resend_send` | **destructive** | Send one email to real recipients. Cannot be recalled |
+| s3pull | `s3pull_size`, `s3pull_find` | read | Count files and size under an S3 prefix; find folders by name |
+| | `s3pull_download` | write | Download a prefix to a directory or a .zip (resumable). Uses disk and bandwidth |
 | docli | `docli_token_check`, `docli_sizes`, `docli_regions`, `docli_images` | read | Account and catalog |
 | | `docli_droplet_list`, `docli_droplet_get`, `docli_vpc_list`, `docli_firewall_list`, `docli_ssh_key_list`, `docli_db_list`, `docli_domain_list`, `docli_dns_list` | read | Inventory |
 | | `docli_plan` | read | What `apply` would change and cost. Exit code 2 ("there are changes") is a normal result |

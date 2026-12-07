@@ -56,6 +56,7 @@ notif-tg     post --account gierd --chat releases --template deploy \
 | [`facebook`](tools/facebook) | Facebook Pages | post, photo, comment, list posts, metrics |
 | [`cloudflare`](tools/cloudflare) | Cloudflare | zones, DNS records, cache purge, tunnels, Pages |
 | [`resend`](tools/resend) | Resend | domains, DNS records, verify, API keys |
+| [`s3pull`](tools/s3pull) | Amazon S3 | find folders, count, bulk-download a prefix or zip it (in progress) |
 | [`posts`](tools/posts) | the post log | list, find, report, store and refresh metrics |
 | [`media`](tools/media) | images | check and fit an image to Instagram, X or LinkedIn |
 | [`x`](tools/x) | X | search, timelines, threads, profile and engagement metrics, post, reply |

@@ -1,0 +1,194 @@
+# S3 download tools (the s3pull CLI). Credentials are NOT passed through the
+# model. They come from the [s3pull] table in the shared config file
+# (`s3pull init`; the keys are read from GIERD_AWS_ACCESS_KEY_ID,
+# GIERD_AWS_SECRET_ACCESS_KEY and GIERD_AWS_REGION), which must be in the MCP server's environment.
+# `account` picks another account, and `creds` names a credentials file instead.
+# Paths are relative to the server's working directory.
+# Work in progress: the CLI is not finished.
+
+[[tool]]
+name = "s3pull_size"
+description = "Count the files and total size under an S3 prefix without downloading anything. Use it before s3pull_download to see how big a pull would be. Optionally count only some extensions."
+bin = "s3pull"
+args = ["--dry-run"]
+safety = "read"
+timeout = "300s"
+  [[tool.param]]
+  name = "account"
+  type = "string"
+  flag = "--account"
+  description = "Account name in the [s3pull] config. Default: the config's default, or its only account."
+  example = "gierd"
+  [[tool.param]]
+  name = "creds"
+  type = "string"
+  flag = "--creds"
+  description = "Path to a credentials file (AWS_ACCESS_KEY_ID=... lines, or an AWS INI file), used instead of the config. Rarely needed."
+  example = "creds.env"
+  [[tool.param]]
+  name = "bucket"
+  type = "string"
+  flag = "--bucket"
+  description = "Bucket name. Optional when the account in the config (or the credentials file) sets a bucket."
+  example = "my-bucket"
+  [[tool.param]]
+  name = "prefix"
+  type = "string"
+  flag = "--prefix"
+  description = "Key prefix (a 'directory') to count."
+  example = "amazon/2026/"
+  [[tool.param]]
+  name = "ext"
+  type = "string"
+  flag = "--ext"
+  description = "Only count keys ending in these extensions, comma separated."
+  example = "csv,json"
+  [[tool.param]]
+  name = "profile"
+  type = "string"
+  flag = "--profile"
+  description = "Section name when the credentials file is an INI file with several profiles."
+  example = "default"
+  [[tool.param]]
+  name = "region"
+  type = "string"
+  flag = "--region"
+  description = "Override the region. Detected from the bucket when omitted."
+  example = "us-east-1"
+
+[[tool]]
+name = "s3pull_find"
+description = "Find folders under an S3 prefix whose name contains the given text, and print their full paths. Use it to locate a directory before pulling it. Reads the bucket listing only."
+bin = "s3pull"
+args = []
+safety = "read"
+timeout = "300s"
+  [[tool.param]]
+  name = "account"
+  type = "string"
+  flag = "--account"
+  description = "Account name in the [s3pull] config. Default: the config's default, or its only account."
+  example = "gierd"
+  [[tool.param]]
+  name = "creds"
+  type = "string"
+  flag = "--creds"
+  description = "Path to a credentials file (AWS_ACCESS_KEY_ID=... lines, or an AWS INI file), used instead of the config. Rarely needed."
+  example = "creds.env"
+  [[tool.param]]
+  name = "name"
+  type = "string"
+  flag = "--find"
+  required = true
+  description = "Folder name to look for (case-insensitive substring unless exact is set)."
+  example = "invoices"
+  [[tool.param]]
+  name = "bucket"
+  type = "string"
+  flag = "--bucket"
+  description = "Bucket name. Optional when the account in the config (or the credentials file) sets a bucket."
+  example = "my-bucket"
+  [[tool.param]]
+  name = "prefix"
+  type = "string"
+  flag = "--prefix"
+  description = "Where to start searching."
+  example = "amazon/"
+  [[tool.param]]
+  name = "exact"
+  type = "boolean"
+  flag = "--exact"
+  description = "The folder name must match a whole name, not a part of one."
+  example = "true"
+  [[tool.param]]
+  name = "depth"
+  type = "integer"
+  flag = "--depth"
+  description = "How many folder levels to search below the prefix. Default 8."
+  example = "4"
+  [[tool.param]]
+  name = "profile"
+  type = "string"
+  flag = "--profile"
+  description = "Section name when the credentials file is an INI file with several profiles."
+  example = "default"
+  [[tool.param]]
+  name = "region"
+  type = "string"
+  flag = "--region"
+  description = "Override the region. Detected from the bucket when omitted."
+  example = "us-east-1"
+
+[[tool]]
+name = "s3pull_download"
+description = "Download everything under an S3 prefix into a local directory, or stream it into one .zip. Resumable: files whose local size already matches are skipped, and failures are listed in s3pull-failures.tsv. Writes files and can use a lot of disk and bandwidth, so run s3pull_size first. Paths are relative to the working directory."
+bin = "s3pull"
+args = []
+safety = "write"
+timeout = "1800s"
+  [[tool.param]]
+  name = "account"
+  type = "string"
+  flag = "--account"
+  description = "Account name in the [s3pull] config. Default: the config's default, or its only account."
+  example = "gierd"
+  [[tool.param]]
+  name = "creds"
+  type = "string"
+  flag = "--creds"
+  description = "Path to a credentials file (AWS_ACCESS_KEY_ID=... lines, or an AWS INI file), used instead of the config. Rarely needed."
+  example = "creds.env"
+  [[tool.param]]
+  name = "bucket"
+  type = "string"
+  flag = "--bucket"
+  description = "Bucket name. Optional when the account in the config (or the credentials file) sets a bucket."
+  example = "my-bucket"
+  [[tool.param]]
+  name = "prefix"
+  type = "string"
+  flag = "--prefix"
+  description = "Key prefix (a 'directory') to pull."
+  example = "amazon/2026/"
+  [[tool.param]]
+  name = "out"
+  type = "string"
+  flag = "--out"
+  description = "Output directory. Default ./s3-download."
+  example = "data"
+  [[tool.param]]
+  name = "zip"
+  type = "string"
+  flag = "--zip"
+  description = "Write everything into this .zip file instead of loose files."
+  example = "walmart.zip"
+  [[tool.param]]
+  name = "ext"
+  type = "string"
+  flag = "--ext"
+  description = "Only pull keys ending in these extensions, comma separated."
+  example = "csv,json"
+  [[tool.param]]
+  name = "strip_prefix"
+  type = "string"
+  flag = "--strip-prefix"
+  description = "Remove this leading text from keys when writing locally. Default: keep the full key."
+  example = "amazon/"
+  [[tool.param]]
+  name = "workers"
+  type = "integer"
+  flag = "--workers"
+  description = "Parallel files. Default 32."
+  example = "16"
+  [[tool.param]]
+  name = "profile"
+  type = "string"
+  flag = "--profile"
+  description = "Section name when the credentials file is an INI file with several profiles."
+  example = "default"
+  [[tool.param]]
+  name = "region"
+  type = "string"
+  flag = "--region"
+  description = "Override the region. Detected from the bucket when omitted."
+  example = "us-east-1"
