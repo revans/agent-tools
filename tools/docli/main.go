@@ -79,6 +79,8 @@ func (a *App) dispatch(cmd string, args []string) error {
 		return a.cmdLB(args)
 	case "spaces":
 		return a.cmdSpaces(args)
+	case "registry":
+		return a.cmdRegistry(args)
 	case "manifest":
 		return a.cmdManifest(args)
 	case "stack":

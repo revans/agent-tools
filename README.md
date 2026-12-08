@@ -8,7 +8,7 @@ Claude Code skill that teaches an agent to drive it.
   destination, send.
 - **`wharf`**: SFTP deployment for static sites: explore, sync, move, archive,
   pull, diff, verify, restore, and (carefully) delete. See [tools/wharf/README.md](tools/wharf/README.md).
-- **`docli`**: manage DigitalOcean droplets, VPCs, firewalls, DNS and databases from
+- **`docli`**: manage DigitalOcean droplets, VPCs, firewalls, DNS, databases and the container registry from
   the command line, with a plan before every change. See [tools/docli/README.md](tools/docli/README.md).
 
 - **`x`, `youtube`, `linkedin`, `instagram`**: the X, YouTube, LinkedIn and

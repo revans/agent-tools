@@ -105,6 +105,43 @@ args = ["db", "list", "--json"]
 safety = "read"
 
 [[tool]]
+name = "docli_registry_list"
+description = "List container registries."
+bin = "docli"
+args = ["registry", "list", "--json"]
+safety = "read"
+
+[[tool]]
+name = "docli_registry_repository_list"
+description = "List the repositories in a container registry."
+bin = "docli"
+args = ["registry", "repository", "list", "--json"]
+safety = "read"
+  [[tool.param]]
+  name = "registry"
+  type = "string"
+  positional = true
+  description = "Registry name. Optional when the account has one."
+
+[[tool]]
+name = "docli_registry_tag_list"
+description = "List the image tags in a repository."
+bin = "docli"
+args = ["registry", "tag", "list", "--json"]
+safety = "read"
+  [[tool.param]]
+  name = "repository"
+  type = "string"
+  positional = true
+  required = true
+  description = "Repository name."
+  [[tool.param]]
+  name = "registry"
+  type = "string"
+  flag = "--registry"
+  description = "Registry name. Optional when the account has one."
+
+[[tool]]
 name = "docli_sizes"
 description = "List droplet sizes you can create."
 bin = "docli"

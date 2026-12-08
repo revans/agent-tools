@@ -446,6 +446,22 @@ error says so and how to recover. `delete` needs the name typed. **Ownership: th
 a bucket that is not empty (docli never deletes objects) and needs the name typed; a bucket docli did not create is
 refused unless forced, and forcing never overrides "not empty". Spaces prices are not in the API, so none is shown.
 
+### Container registry
+
+```sh
+docli registry list
+docli registry repository list [REGISTRY]
+docli registry tag list REPOSITORY [--registry R]
+docli registry docker-config [REGISTRY] --file PATH [--write] [--expiry 1h | --no-expiry]
+```
+
+`REGISTRY` can be left out when the account has one. A repository appears when you push an image, so there is no
+create command, and docli deletes no repository or tag. `docker-config` writes a credential for docker to a 0600 file
+and never prints it; the default can only pull and lasts one hour.
+
+docli cannot create or list DigitalOcean API tokens: godo has no call for it and I found no public endpoint. Make
+them in the control panel. `docker-config` has not been run against the real API.
+
 ## Stack files: plan and apply
 
 A stack file is one YAML file that says what a project needs on DigitalOcean. `docli plan` shows what would change,

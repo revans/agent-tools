@@ -46,6 +46,12 @@ type Cloud interface {
 	DeleteDroplet(ctx context.Context, id int) error
 	DropletAction(ctx context.Context, id int, action string) error // power_off, power_on, reboot
 
+	// Container registry.
+	ListRegistries(ctx context.Context) ([]*godo.Registry, error)
+	ListRepositories(ctx context.Context, registry string) ([]*godo.RepositoryV2, error)
+	ListRepositoryTags(ctx context.Context, registry, repository string) ([]*godo.RepositoryTag, error)
+	RegistryDockerConfig(ctx context.Context, registry string, req *godo.RegistryDockerCredentialsRequest) ([]byte, error)
+
 	EnsureTag(ctx context.Context, name string) error
 	// Milestone 3: adding a tag to a droplet or database cluster (adopt). resourceType is "droplet" or "database".
 	TagResource(ctx context.Context, tag, id, resourceType string) error

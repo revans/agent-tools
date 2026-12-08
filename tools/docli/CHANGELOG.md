@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (container registry)
+
+- `docli registry list`, `registry repository list` and `registry tag list` (read only).
+- `docli registry docker-config --file PATH` writes a docker credential to a 0600 file, never printing it. Pull only
+  and one hour by default; `--write` allows push, `--no-expiry` makes it permanent. It shows a plan and asks first.
+
 ## Unreleased (milestone 4: projects, volumes, reserved IPs, load balancers, Spaces)
 
 - `docli project list|get|create|delete|assign`. Projects are stored as `docli-NAME` (they cannot be tagged). `delete`

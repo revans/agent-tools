@@ -25,6 +25,7 @@ Commands:
   reserved-ip list|get|create|delete|assign|unassign
   lb list|get|create|delete
   spaces bucket list|create|delete     spaces key list|create|delete
+  registry list|docker-config      registry repository list      registry tag list
   manifest show|verify|refresh the record of what docli set up (config/deploys/manifest.yml)
   stack init|validate          write an example stack file, or check one (no account needed)
   plan                         read the stack file and the account, say what would change (changes nothing)
@@ -58,6 +59,16 @@ Spaces buckets need a Spaces access key: DOCLI_SPACES_ACCESS_KEY and DOCLI_SPACE
 `
 
 var helpTopics = map[string]string{
+	"registry": `docli registry list
+docli registry repository list [REGISTRY]
+docli registry tag list REPOSITORY [--registry R]
+docli registry docker-config [REGISTRY] --file PATH [--write] [--expiry 1h | --no-expiry] [--force]
+
+REGISTRY can be left out when the account has exactly one. A repository appears when you push an image to it, so
+there is no create command, and docli deletes no repository or tag.
+
+docker-config makes a credential for docker and writes it to a 0600 file; it is never printed. The default can only
+pull and lasts one hour. --write also allows push. --no-expiry makes one that lasts until you revoke it.`,
 	"sizes": `docli sizes [--region R] [--max-price N] [--all]
 Lists droplet sizes with monthly and hourly prices as the API reports them. By default only available sizes up to
 $100 a month are shown, cheapest first.`,

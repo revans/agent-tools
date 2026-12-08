@@ -299,6 +299,8 @@ func (f *fakeDO) handle(w http.ResponseWriter, r *http.Request) {
 		f.reservedIPs(w, r, body, parts)
 	case "load_balancers":
 		f.loadBalancers(w, r, body, parts)
+	case "registries":
+		f.registries(w, r, parts)
 	case "spaces":
 		f.spacesKeys(w, r, body, parts)
 	default:
